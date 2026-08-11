@@ -51,7 +51,11 @@ services:
       MYSQL_USER: domjudge
       MYSQL_PASSWORD: djpw
       MYSQL_DATABASE: domjudge
-    command: --max-connections=1000   # el default (151) no alcanza
+    command:
+      - --max-connections=1000              # el default (151) no alcanza
+      - --innodb-snapshot-isolation=OFF     # ON rompe queries (issue #2848)
+      - --innodb-log-file-size=512M
+      - --max-allowed-packet=128M
     volumes:
       - dj-db:/var/lib/mysql          # sin esto, borrar el contenedor borra el contest
     # Sin `ports:`: la DB no es alcanzable desde fuera de la VM. Para un cliente

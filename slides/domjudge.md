@@ -214,7 +214,11 @@ services:
       MYSQL_USER: domjudge
       MYSQL_PASSWORD: djpw
       MYSQL_DATABASE: domjudge
-    command: --max-connections=1000   # el default (151) es bajo
+    command:                          # lo que pide el Config checker
+      - --max-connections=1000
+      - --innodb-snapshot-isolation=OFF
+      - --innodb-log-file-size=512M
+      - --max-allowed-packet=128M
     volumes:
       - dj-db:/var/lib/mysql          # sin esto, se pierde el contest
     healthcheck:                      # evita el error 500 del primer arranque
