@@ -1137,6 +1137,7 @@ Avisa de lo que rompe el import: **roles duplicados**, filas sin nombre o sin
 rol, y sigla faltante. Con eso pendiente, no deja descargar.
 
 </div>
+
 ---
 
 <!-- _class: section -->
