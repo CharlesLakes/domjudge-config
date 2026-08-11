@@ -555,10 +555,11 @@ comportamiento del contest.
 
 </div>
 
-<div class="note">
+<div class="ok">
 
-Pestaña **Display**. Con esto en `No`, los equipos no pueden descargar su propio
-código: útil si el mismo enunciado se reutiliza entre semestres.
+Pestaña **Display**. Para que los alumnos puedan **recuperar el código que
+enviaron** en una evaluación pasada, esta opción tiene que estar en `Yes`. En
+`No` (el default) no tienen forma de bajarlo.
 
 </div>
 
@@ -665,10 +666,18 @@ start. Los tiempos vacíos (freeze, unfreeze) simplemente no se aplican.
 
 </div>
 
+<div class="danger">
+
+**Un contest de prueba se filtra por acá.** Con `Enable public scoreboard` en
+`Yes` cualquiera lo ve sin loguearse: sirve para el contest real, pero si estás
+armando uno de prueba antes de la evaluación hay que dejarlo en `No`, o los
+alumnos ven los problemas antes de tiempo.
+
+</div>
+
 <div class="note">
 
-Con `Enable public scoreboard` en `Yes`, cualquiera ve el scoreboard sin
-loguearse. `Open contest to all teams` evita tener que listar equipo por equipo.
+`Open contest to all teams` evita tener que listar equipo por equipo.
 
 </div>
 
@@ -741,10 +750,9 @@ detiene en el primer fallo. Poner casos rápidos y discriminantes primero.
 
 ## Crear el problema desde la UI
 
-<div class="slot tall" data-file="09-problem-new.png">
+<div class="shot-img">
 
-`Problems → Add new problem`: nombre, timelimit, memoria, tipo de validación y
-el contest al que se asocia. Sin archivos todavía.
+![Formulario Add problem](../assets/img/09-problem-new.png)
 
 </div>
 
@@ -761,9 +769,9 @@ significa cada uno antes de esconderlos en un archivo de metadata.
 
 ## Cargar o editar testcases desde la UI
 
-<div class="slot tall" data-file="11-testcases.png">
+<div class="shot-img">
 
-Pantalla de testcases del problema: subida de `.in` y `.ans`, marca de sample/secret, descripción y botón para reordenar.
+![Pantalla de testcases del problema](../assets/img/11-testcases.png)
 
 </div>
 
@@ -773,9 +781,9 @@ Pantalla de testcases del problema: subida de `.in` y `.ans`, marca de sample/se
 
 ## El problema ya cargado
 
-<div class="slot tall" data-file="10-problem-detail.png">
+<div class="shot-img">
 
-Detalle del problema: timelimit, memoria, tipo de validación, color, y la tabla de testcases importados.
+![Detalle del problema, con el botón Export](../assets/img/10-problem-detail.png)
 
 </div>
 
@@ -882,9 +890,9 @@ testcases están bien.
 
 ## Importar el problema (zip)
 
-<div class="slot tall" data-file="09-problem-import.png">
+<div class="shot-img">
 
-`Problems → Import problem`: selector de archivo zip y el desplegable para asociarlo a un contest en el mismo paso.
+![Lista de problemas del contest](../assets/img/09-problems-list.png)
 
 </div>
 
@@ -937,11 +945,82 @@ Un user con rol `team` **debe** tener un team asociado, o no podrá enviar nada.
 
 <!-- _class: shot -->
 
+## Las categorías de teams
+
+<div class="shot-img">
+
+![Lista de categorías de teams](../assets/img/11c-categories.png)
+
+</div>
+
+<div class="warn">
+
+El `group_ids` de un import tiene que ser el **ID de una categoría que ya
+exista**. Si el listado trae la sigla del ramo, hay que crear esa categoría
+primero.
+
+</div>
+
+---
+
+## Qué se configura en una categoría
+
+<div class="cols">
+<div>
+
+### Color
+
+Cada categoría puede tener un **color**, y el scoreboard pinta con él las filas
+de sus teams. Sirve para distinguir de un vistazo dos secciones, o a los
+paralelos de otra sede.
+
+</div>
+<div>
+
+### Visible
+
+Una categoría se puede **ocultar** (`visible: no`): sus teams siguen compitiendo
+y enviando, pero **no aparecen en el scoreboard**.
+
+</div>
+</div>
+
+<div class="ok">
+
+Ocultar es lo que se usa para las cuentas del equipo docente: probás los
+problemas con una cuenta real, sin ensuciar el ranking de los alumnos. Es
+exactamente para qué existen las categorías `System` y `Organisation` que vienen
+por defecto.
+
+</div>
+
+---
+
+<!-- _class: shot -->
+
+## La lista de teams
+
+<div class="shot-img">
+
+![Lista de teams](../assets/img/11b-teams-list.png)
+
+</div>
+
+<div class="note">
+
+`Add new team` para uno a uno, `Import teams` para el archivo generado.
+
+</div>
+
+---
+
+<!-- _class: shot -->
+
 ## Crear un team
 
-<div class="slot tall" data-file="12-team-new.png">
+<div class="shot-img">
 
-`Teams → Add new team`: nombre, display name, categoría y afiliación.
+![Formulario Add team](../assets/img/12-team-new.png)
 
 </div>
 
@@ -951,9 +1030,28 @@ Un user con rol `team` **debe** tener un team asociado, o no podrá enviar nada.
 
 ## Crear un usuario y asignarle roles
 
-<div class="slot tall" data-file="13-user-new.png">
+<div class="shot-img">
 
-`Users → Add new user`: username, nombre, email, selector de team y los checkboxes de roles.
+![Formulario Add user](../assets/img/13-user-new.png)
+
+</div>
+
+---
+
+<!-- _class: shot -->
+
+## Los roles del usuario
+
+<div class="shot-img">
+
+![Roles del usuario, con Team Member marcado](../assets/img/13b-user-roles.png)
+
+</div>
+
+<div class="note">
+
+Un alumno lleva **sólo** `Team Member`. Necesita al menos un rol: sin ninguno,
+el formulario no guarda.
 
 </div>
 
