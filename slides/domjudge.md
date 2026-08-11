@@ -276,10 +276,11 @@ volumes:
   dj-db:                                # declara el volumen que usa mariadb
 ```
 
-<div class="note">
+<div class="ok">
 
-El archivo completo y comentado está en `demo/docker-compose.yml`. Las slides
-muestran sólo lo esencial de cada parte.
+**No hace falta copiar nada de estas slides.** El `docker-compose.yml` completo
+y comentado se entrega junto con la presentación: acá se muestra sólo lo
+esencial de cada parte.
 
 </div>
 
@@ -987,6 +988,7 @@ El mismo scoreboard después del freeze: los envíos posteriores aparecen como p
 
 # Recursos
 
+- **`docker-compose.yml` completo y comentado** — se entrega con esta charla
 - Manual oficial — **domjudge.org/docs/manual**
 - Repositorio — **github.com/DOMjudge/domjudge**
 - Imágenes Docker — **hub.docker.com/u/domjudge**
