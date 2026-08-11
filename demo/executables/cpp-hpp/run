@@ -1,76 +1,26 @@
 #!/bin/sh
 
-# Wrapper de compilación C++ para un problema donde el alumno entrega SÓLO una
-# clase en un header, y el main de prueba lo pone el problema.
-#
-# Basado en el 'run' del executable cpp que trae DOMjudge, con dos cambios:
-#   1. el archivo enviado se renombra al nombre fijo que espera el main
-#   2. se compila main.cpp (el nuestro), no lo que envió el alumno
-#
-# DOMjudge llama a este script con:
-#   run <binario_destino> <memlimit> <archivos_enviados...>
-# el cwd es /compile (con los archivos del alumno) y este script, junto a todo
-# lo demás que venga en el zip del executable, queda en /compile-script.
+# C++ compile wrapper-script for 'compile.sh'.
+# See that script for syntax and more info.
 
 DEST="$1" ; shift
 MEMLIMIT="$1" ; shift
 
-# Directorio de este executable dentro del chroot (normalmente /compile-script).
-SCRIPTDIR=$(dirname "$0")
+# Add -DONLINE_JUDGE or -DDOMJUDGE below if you want it make easier for teams
+# to do local debugging.
 
-# Nombre con el que el main hace el #include. Cambiar por problema.
-HEADER='Mivector.hpp'
-MAIN='main.cpp'
+# -x c++:   Explicitly set compile language to C++ (no object files or
+#           other languages autodetected by extension)
+# -Wall:    Report all warnings
+# -O2:      Level 2 optimizations (default for speed)
+# -static:  Static link with all libraries
+# -pipe:    Use pipes for communication between stages of compilation
 
-if [ ! -f "$SCRIPTDIR/$MAIN" ]; then
-    echo "Error de configuración del problema: falta $MAIN en el executable."
-    exit 1
+# El cp falla si el alumno ya nombró su archivo Mivector.hpp.
+if [ "$(basename "$1")" != Mivector.hpp ]; then
+    cp "$1" Mivector.hpp
 fi
+cp "/compile-script/main.cpp" main.cpp
 
-if [ $# -eq 0 ]; then
-    echo "No se recibió ningún archivo."
-    exit 1
-fi
-
-# El alumno puede nombrar su archivo como quiera (mivector.hpp, MiVector.hpp,
-# tarea2.hpp). Si alguno coincide con el nombre esperado sin importar
-# mayúsculas, ese es el header; si no, se toma el primero que envió.
-HDRSRC=''
-WANT=$(echo "$HEADER" | tr 'A-Z' 'a-z')
-for f in "$@"; do
-    if [ "$(basename "$f" | tr 'A-Z' 'a-z')" = "$WANT" ]; then
-        HDRSRC="$f"
-        break
-    fi
-done
-[ -z "$HDRSRC" ] && HDRSRC="$1"
-
-# Los demás .cpp enviados se compilan junto al main: sirve para los problemas
-# donde la clase se declara en el .hpp y se implementa en un .cpp aparte.
-EXTRA=''
-for f in "$@"; do
-    [ "$f" = "$HDRSRC" ] && continue
-    case $(basename "$f") in
-        "$MAIN")
-            echo "Aviso: tu $MAIN se ignora, el main de prueba lo pone el problema."
-            ;;
-        *.cpp|*.cc|*.cxx|*.c++)
-            EXTRA="$EXTRA $f"
-            ;;
-    esac
-done
-
-if [ "$HDRSRC" != "./$HEADER" ] && [ "$HDRSRC" != "$HEADER" ]; then
-    cp -- "$HDRSRC" "$HEADER" || exit 1
-fi
-cp -- "$SCRIPTDIR/$MAIN" "./$MAIN" || exit 1
-
-# Mismos flags que el executable cpp original. -I. para que el #include "..."
-# del main encuentre el header recién copiado.
-#
-# Si el main lleva lógica de test que no querés que se filtre, agregar
-# -fno-diagnostics-show-caret: g++ deja de imprimir la línea de código en los
-# errores. El costo es que el alumno pierde ese contexto en SUS propios errores.
-# shellcheck disable=SC2086
-g++ -x c++ -Wall -O2 -static -pipe -I. -o "$DEST" "$MAIN" $EXTRA
+g++ -x c++ -Wall -O2 -static -pipe -o "$DEST" main.cpp
 exit $?
