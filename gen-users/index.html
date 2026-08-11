@@ -1,0 +1,590 @@
+<meta charset="utf-8">
+<title>Generador de teams y accounts para DOMjudge</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #16283d;
+    --ink-soft: #5a6b80;
+    --border: #d3dbe4;
+    --accent: #1f6feb;
+    --ok: #1a7f45;
+    --ok-soft: #e6f5ec;
+    --warn: #9a6700;
+    --warn-soft: #fff6e0;
+    --bad: #b3261e;
+    --bad-soft: #fdeceb;
+    --mono: ui-monospace, "Cascadia Code", "Fira Mono", Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1620;
+      --panel: #17202c;
+      --ink: #e6edf5;
+      --ink-soft: #9aabbf;
+      --border: #2c3a4a;
+      --accent: #6aa8ff;
+      --ok: #5ed49a;
+      --ok-soft: #122c1f;
+      --warn: #e5b95c;
+      --warn-soft: #2e2612;
+      --bad: #ff8f86;
+      --bad-soft: #33191a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 28px 22px 60px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; }
+
+  h1 { font-size: 1.5rem; margin: 0 0 0.25em; }
+  h2 { font-size: 1rem; margin: 0; }
+  .sub { color: var(--ink-soft); margin: 0 0 24px; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+
+  label { display: block; font-weight: 600; font-size: 0.83rem; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--ink-soft); font-size: 0.78rem; }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font: inherit;
+  }
+
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  textarea {
+    min-height: 190px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    resize: vertical;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
+  }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  .chip {
+    font-size: 0.78rem;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    background: var(--bg);
+  }
+  .chip.ok   { background: var(--ok-soft);   border-color: transparent; color: var(--ok);   font-weight: 600; }
+  .chip.warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); font-weight: 600; }
+  .chip.bad  { background: var(--bad-soft);  border-color: transparent; color: var(--bad);  font-weight: 600; }
+
+  .msg {
+    font-size: 0.83rem;
+    border-left: 4px solid var(--border);
+    background: var(--bg);
+    border-radius: 0 6px 6px 0;
+    padding: 9px 12px;
+    margin-top: 10px;
+  }
+  .msg.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .msg.bad  { border-color: var(--bad);  background: var(--bad-soft); }
+  .msg.ok   { border-color: var(--ok);   background: var(--ok-soft); }
+  .msg ul { margin: 6px 0 0; padding-left: 20px; }
+  .msg code { font-family: var(--mono); font-size: 0.95em; }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .btns { display: flex; gap: 7px; }
+
+  button {
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  pre {
+    margin: 0;
+    max-height: 320px;
+    overflow: auto;
+    padding: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+
+  .outs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 820px) { .outs { grid-template-columns: 1fr; } }
+  .outs h2 { font-family: var(--mono); font-size: 0.9rem; }
+
+  .table-scroll { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    color: var(--ink-soft);
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    z-index: 1;
+  }
+  td.idx { color: var(--ink-soft); font-family: var(--mono); width: 3em; }
+  td.preview { color: var(--ink-soft); font-size: 0.78rem; white-space: nowrap; }
+
+  /* Celdas editables: se ven como texto hasta que se las toca. */
+  td input {
+    border-color: transparent;
+    background: transparent;
+    padding: 5px 7px;
+    font-size: 0.82rem;
+  }
+  td input:hover { border-color: var(--border); }
+  td input.rol { font-family: var(--mono); }
+  tr.bad td input.flag { border-color: var(--bad); background: var(--bad-soft); }
+
+  .del { padding: 3px 9px; font-size: 0.85rem; line-height: 1.2; color: var(--ink-soft); }
+  .del:hover { border-color: var(--bad); color: var(--bad); }
+
+  .empty { color: var(--ink-soft); font-size: 0.85rem; padding: 14px 4px; }
+
+  footer { color: var(--ink-soft); font-size: 0.8rem; margin-top: 6px; }
+  footer code { font-family: var(--mono); }
+</style>
+
+<div class="wrap">
+  <h1>Generador de <code>teams.json</code> y <code>accounts.json</code></h1>
+  <p class="sub">
+    Pegá el listado de alumnos, revisá y corregí la tabla, y descargá los dos
+    archivos listos para <em>Import / export</em> en DOMjudge.
+  </p>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label for="sigla">Sigla del ramo <span class="hint">→ group_ids</span></label>
+        <input id="sigla" placeholder="INF221" autocomplete="off" spellcheck="false">
+      </div>
+      <div>
+        <label for="sede">Sede <span class="hint">→ prefijo del nombre</span></label>
+        <select id="sede">
+          <option value="CC">CC — Casa Central</option>
+          <option value="SJ">SJ — San Joaquín</option>
+        </select>
+      </div>
+      <div>
+        <label for="sep">Separador <span class="hint">del listado</span></label>
+        <select id="sep">
+          <option value="tab">Tabulación</option>
+          <option value="comma">Coma</option>
+          <option value="semicolon">Punto y coma</option>
+          <option value="auto">Detectar solo</option>
+        </select>
+      </div>
+      <div>
+        <label for="org">Organización <span class="hint">→ organization_id</span></label>
+        <input id="org" value="UTFSM" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <label for="data">
+      Listado de alumnos
+      <span class="hint">— una línea por alumno: <code>NOMBRE COMPLETO</code> + separador + <code>ROL</code></span>
+    </label>
+    <textarea id="data" spellcheck="false" placeholder="NICOLAZ IGNACIO ACEVEDO AÑAZCO&#9;202373026
+CARLOS MATIAS ACEVEDO CABRERA&#9;202373079"></textarea>
+    <div class="stats" id="stats"></div>
+    <div id="msgs"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="tableTitle">Alumnos detectados</h2>
+      <div class="btns">
+        <button id="add">Agregar alumno</button>
+        <button id="reparse">Rehacer desde el listado</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Nombre</th><th>Rol</th><th>Nombre del team</th><th></th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty">Pegá el listado arriba para llenar la tabla.</div>
+    <div class="msg" id="editNote" style="display:none">
+      Lo que se exporta es <strong>esta tabla</strong>. Editar el listado de arriba
+      la rehace y descarta estos cambios.
+    </div>
+  </div>
+
+  <div class="outs">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>teams.json</h2>
+        <div class="btns">
+          <button id="copyTeams">Copiar</button>
+          <button id="dlTeams" class="primary">Descargar</button>
+        </div>
+      </div>
+      <pre id="outTeams"></pre>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>accounts.json</h2>
+        <div class="btns">
+          <button id="copyAccounts">Copiar</button>
+          <button id="dlAccounts" class="primary">Descargar</button>
+        </div>
+      </div>
+      <pre id="outAccounts"></pre>
+    </div>
+  </div>
+
+  <footer>
+    Al importar en DOMjudge: primero <code>teams.json</code>, después
+    <code>accounts.json</code> (las cuentas referencian los teams). La categoría
+    con ID igual a la sigla y la afiliación <code>UTFSM</code> tienen que existir
+    antes, o el import falla.
+  </footer>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const els = {
+    sigla: $('sigla'), sede: $('sede'), sep: $('sep'), org: $('org'), data: $('data'),
+    stats: $('stats'), msgs: $('msgs'), tbody: $('tbody'), empty: $('empty'),
+    editNote: $('editNote'), tableTitle: $('tableTitle'),
+    outTeams: $('outTeams'), outAccounts: $('outAccounts'),
+  };
+
+  // Si la línea no trae el separador elegido (pasa al copiar desde un PDF), se
+  // acepta el rol numérico al final.
+  const FALLBACK = /^(.*?)[\s ]+(\d{6,})$/;
+  const ROL = /^\d{6,}$/;
+  const SEPS = { tab: '\t', comma: ',', semicolon: ';' };
+
+  // Dos campos: nombre y rol, igual que los scripts. Con más campos (un CSV con
+  // columnas de sobra) el primero es el nombre, y el rol es el primer campo
+  // numérico que venga después.
+  function fields(parts, n, extra) {
+    parts = parts.map(p => p.trim());
+    if (parts.length === 2) return [parts[0], parts[1]];
+    const rol = parts.slice(1).find(p => ROL.test(p));
+    if (rol) extra.push({ n, name: parts[0], rol, count: parts.length });
+    return [parts[0], rol];
+  }
+
+  function parse(text, sep) {
+    const rows = [], skipped = [], extra = [];
+    text.split(/\r?\n/).forEach((raw, i) => {
+      const line = raw.trim();
+      if (!line) return;
+      let name, rol;
+      if (sep === 'auto') {
+        // Gana el separador que más campos produzca en esta línea.
+        const best = Object.values(SEPS)
+          .map(c => line.split(c))
+          .sort((a, b) => b.length - a.length)[0];
+        if (best.length > 1) [name, rol] = fields(best, i + 1, extra);
+      } else if (line.includes(SEPS[sep])) {
+        [name, rol] = fields(line.split(SEPS[sep]), i + 1, extra);
+      }
+      if (!name || !rol) {
+        const m = line.match(FALLBACK);
+        if (m) { name = m[1].trim(); rol = m[2].trim(); }
+      }
+      if (!name || !rol) { skipped.push({ n: i + 1, line }); return; }
+      rows.push({ name, rol });
+    });
+    return { rows, skipped, extra };
+  }
+
+  function build(rows, sigla, sede, org) {
+    // El orden de las claves replica el de user2team.py / user2accounts.py.
+    const teams = rows.map(r => ({
+      id: r.rol,
+      icpc_id: "",
+      group_ids: [sigla],
+      name: `[${sede}] ${r.name}`,
+      members: r.rol,
+      organization_id: org,
+    }));
+    const accounts = rows.map(r => ({
+      id: r.rol,
+      username: r.rol,
+      type: "team",
+      team_id: r.rol,
+      name: r.name,
+    }));
+    return { teams, accounts };
+  }
+
+  // La tabla es la fuente de verdad de lo que se exporta; el listado la llena.
+  let students = [];
+  let parseInfo = { skipped: [], extra: [] };
+  let edited = false;
+  let current = { teams: [], accounts: [] };
+
+  function reparse() {
+    const r = parse(els.data.value, els.sep.value);
+    students = r.rows;
+    parseInfo = { skipped: r.skipped, extra: r.extra };
+    edited = false;
+    renderTable();
+    renderOutput();
+  }
+
+  const chip = (text, cls) => {
+    const s = document.createElement('span');
+    s.className = 'chip' + (cls ? ' ' + cls : '');
+    s.textContent = text;
+    return s;
+  };
+
+  const msg = (html, cls) => {
+    const d = document.createElement('div');
+    d.className = 'msg ' + cls;
+    d.innerHTML = html;
+    return d;
+  };
+
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+  function dupRols() {
+    const seen = new Set(), dups = new Set();
+    students.forEach(s => {
+      const r = s.rol.trim();
+      if (!r) return;
+      if (seen.has(r)) dups.add(r);
+      seen.add(r);
+    });
+    return dups;
+  }
+
+  const isBad = (s, dups) => !s.name.trim() || !s.rol.trim() || dups.has(s.rol.trim());
+
+  function renderTable() {
+    const sede = els.sede.value;
+    const dups = dupRols();
+    els.tbody.replaceChildren();
+
+    students.forEach((s, i) => {
+      const tr = document.createElement('tr');
+
+      const idx = document.createElement('td');
+      idx.className = 'idx';
+      idx.textContent = i + 1;
+
+      const tdName = document.createElement('td');
+      const iName = document.createElement('input');
+      iName.value = s.name;
+      iName.className = 'nombre';
+      iName.setAttribute('aria-label', 'Nombre');
+
+      const tdRol = document.createElement('td');
+      const iRol = document.createElement('input');
+      iRol.value = s.rol;
+      iRol.className = 'rol';
+      iRol.setAttribute('aria-label', 'Rol');
+
+      const prev = document.createElement('td');
+      prev.className = 'preview';
+
+      const onEdit = () => {
+        s.name = iName.value;
+        s.rol = iRol.value;
+        edited = true;
+        // No se rehace la tabla: perdería el foco de la celda.
+        paint(tr, s, prev, dupRols());
+        renderOutput();
+        els.editNote.style.display = 'block';
+      };
+      iName.oninput = onEdit;
+      iRol.oninput = onEdit;
+
+      const tdDel = document.createElement('td');
+      const del = document.createElement('button');
+      del.className = 'del';
+      del.textContent = '✕';
+      del.title = 'Eliminar este alumno';
+      del.onclick = () => {
+        students.splice(i, 1);
+        edited = true;
+        renderTable();
+        renderOutput();
+      };
+
+      tdName.append(iName); tdRol.append(iRol); tdDel.append(del);
+      tr.append(idx, tdName, tdRol, prev, tdDel);
+      paint(tr, s, prev, dups);
+      els.tbody.append(tr);
+    });
+
+    els.empty.style.display = students.length ? 'none' : 'block';
+    els.editNote.style.display = edited ? 'block' : 'none';
+    els.tableTitle.textContent = students.length
+      ? `Alumnos detectados — ${students.length}`
+      : 'Alumnos detectados';
+  }
+
+  // Marca la fila y actualiza su vista previa.
+  function paint(tr, s, prev, dups) {
+    prev.textContent = s.name.trim() ? `[${els.sede.value}] ${s.name}` : '';
+    tr.classList.toggle('bad', isBad(s, dups));
+    tr.querySelector('input.nombre').classList.toggle('flag', !s.name.trim());
+    tr.querySelector('input.rol').classList.toggle('flag', !s.rol.trim() || dups.has(s.rol.trim()));
+  }
+
+  function renderOutput() {
+    const sigla = els.sigla.value.trim().toUpperCase();
+    const sede = els.sede.value;
+    const org = els.org.value.trim();
+    const dups = dupRols();
+    const rows = students
+      .map(s => ({ name: s.name.trim(), rol: s.rol.trim() }))
+      .filter(s => s.name && s.rol);
+    const incomplete = students.length - rows.length;
+
+    const ready = rows.length > 0 && !!sigla && !!org && dups.size === 0 && incomplete === 0;
+    current = ready ? build(rows, sigla, sede, org) : { teams: [], accounts: [] };
+
+    els.outTeams.textContent = ready ? JSON.stringify(current.teams, null, 2) : '';
+    els.outAccounts.textContent = ready ? JSON.stringify(current.accounts, null, 2) : '';
+    ['dlTeams', 'dlAccounts', 'copyTeams', 'copyAccounts'].forEach(id => { $(id).disabled = !ready; });
+
+    els.stats.replaceChildren(
+      chip(`${rows.length} alumno${rows.length === 1 ? '' : 's'}`, rows.length ? 'ok' : null),
+      chip(`sede ${sede}`),
+      chip(sigla ? `categoría ${sigla}` : 'sigla sin definir', sigla ? null : 'bad'),
+    );
+    if (parseInfo.skipped.length) els.stats.append(chip(`${parseInfo.skipped.length} línea(s) ignorada(s)`, 'warn'));
+    if (parseInfo.extra.length) els.stats.append(chip(`${parseInfo.extra.length} línea(s) con columnas de sobra`, 'warn'));
+    if (dups.size) els.stats.append(chip(`${dups.size} rol(es) duplicado(s)`, 'bad'));
+    if (incomplete) els.stats.append(chip(`${incomplete} fila(s) incompleta(s)`, 'bad'));
+    if (edited) els.stats.append(chip('tabla editada a mano'));
+
+    els.msgs.replaceChildren();
+    if (!sigla) {
+      els.msgs.append(msg('Falta la <strong>sigla del ramo</strong>: es el <code>group_ids</code> de cada team.', 'bad'));
+    }
+    if (dups.size) {
+      els.msgs.append(msg(
+        'Roles repetidos, y DOMjudge rechaza el import completo si un <code>id</code> se repite: <code>' +
+        esc([...dups].join(', ')) + '</code>. Corregilos en la tabla o eliminá la fila.', 'bad'));
+    }
+    if (incomplete) {
+      els.msgs.append(msg(`Hay ${incomplete} fila(s) sin nombre o sin rol: completalas o eliminalas.`, 'bad'));
+    }
+    if (parseInfo.skipped.length) {
+      els.msgs.append(msg(
+        'Líneas donde no se reconoció nombre y rol con este separador (se omitieron):<ul>' +
+        parseInfo.skipped.slice(0, 6).map(s => `<li>línea ${s.n}: <code>${esc(s.line.slice(0, 70))}</code></li>`).join('') +
+        (parseInfo.skipped.length > 6 ? `<li>… y ${parseInfo.skipped.length - 6} más</li>` : '') +
+        '</ul>Si el listado usa otro separador, cambialo arriba.', 'warn'));
+    }
+    if (parseInfo.extra.length) {
+      els.msgs.append(msg(
+        'Líneas con más de dos columnas: se tomó la primera como nombre y el primer campo numérico como rol. ' +
+        'Conviene revisarlas en la tabla:<ul>' +
+        parseInfo.extra.slice(0, 5).map(e => `<li>línea ${e.n} (${e.count} columnas): <code>${esc(e.name)}</code> → <code>${esc(e.rol)}</code></li>`).join('') +
+        (parseInfo.extra.length > 5 ? `<li>… y ${parseInfo.extra.length - 5} más</li>` : '') + '</ul>', 'warn'));
+    }
+    if (ready && !parseInfo.skipped.length && !parseInfo.extra.length) {
+      els.msgs.append(msg(`Listo: ${rows.length} teams y ${rows.length} cuentas.`, 'ok'));
+    }
+  }
+
+  function download(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function copy(btn, text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = 'Copiado';
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    } catch {
+      /* file:// sin permiso de portapapeles: queda el botón de descarga */
+    }
+  }
+
+  $('dlTeams').onclick = () => download('teams.json', JSON.stringify(current.teams, null, 2) + '\n');
+  $('dlAccounts').onclick = () => download('accounts.json', JSON.stringify(current.accounts, null, 2) + '\n');
+  $('copyTeams').onclick = e => copy(e.target, JSON.stringify(current.teams, null, 2));
+  $('copyAccounts').onclick = e => copy(e.target, JSON.stringify(current.accounts, null, 2));
+
+  $('add').onclick = () => {
+    students.push({ name: '', rol: '' });
+    edited = true;
+    renderTable();
+    renderOutput();
+    const last = els.tbody.querySelector('tr:last-child input.nombre');
+    if (last) last.focus();
+  };
+  $('reparse').onclick = reparse;
+
+  // El listado y el separador rehacen la tabla; sigla, sede y organización sólo
+  // afectan la salida y la vista previa.
+  els.data.addEventListener('input', reparse);
+  els.sep.addEventListener('change', reparse);
+  els.sede.addEventListener('change', () => { renderTable(); renderOutput(); });
+  els.sigla.addEventListener('input', () => {
+    els.sigla.value = els.sigla.value.toUpperCase();
+    renderOutput();
+  });
+  els.org.addEventListener('input', renderOutput);
+
+  reparse();
+</script>

@@ -93,18 +93,6 @@ domserver. Por eso puede vivir en otra máquina o red sin abrir puertos.
 
 ---
 
-<!-- _class: full -->
-
-## Ciclo de vida de una submission
-
-<div class="diagram">
-
-![Flujo de una submission](../assets/diagrams/flujo-submission.svg)
-
-</div>
-
----
-
 ## Vocabulario mínimo
 
 | Término | Qué es |
@@ -431,9 +419,9 @@ Usuario: **`admin`**
 </div>
 <div>
 
-<div class="slot" data-file="02-login.png">
+<div class="shot-img">
 
-Pantalla de login de DOMjudge con el usuario `admin`.
+![Login de DOMjudge](../assets/img/02-login.png)
 
 </div>
 
@@ -473,9 +461,9 @@ judgehost al levantarlo.
 
 ## Interfaz de jurado (primer login)
 
-<div class="slot tall" data-file="03-jury-dashboard.png">
+<div class="shot-img">
 
-Dashboard del jurado recién instalado: menú superior (Contests, Problems, Teams, Users, Judgehosts) y el aviso de que no hay contest activo.
+![Jury interface de DOMjudge](../assets/img/03-jury-dashboard.png)
 
 </div>
 
@@ -485,9 +473,9 @@ Dashboard del jurado recién instalado: menú superior (Contests, Problems, Team
 
 ## Verificar que el judgehost está vivo
 
-<div class="slot tall" data-file="04-judgehosts.png">
+<div class="shot-img">
 
-`Judgehosts`: fila `judgedaemon-0` en verde, con estado activo y el "last seen" actualizándose.
+![Lista de judgehosts](../assets/img/04-judgehosts.png)
 
 </div>
 
@@ -523,9 +511,9 @@ docker compose logs -f judgehost-0    # primer lugar donde mirar
 
 ## Lenguajes habilitados
 
-<div class="slot tall" data-file="05-languages.png">
+<div class="shot-img">
 
-`Languages`: listado con C, C++, Java, Python 3, etc., mostrando la columna que indica si están habilitados para envío.
+![Lenguajes habilitados y deshabilitados](../assets/img/05-languages.png)
 
 </div>
 
@@ -542,9 +530,35 @@ Habilitar sólo los lenguajes que se van a permitir. Cada lenguaje tiene su
 
 ## Configuración general
 
-<div class="slot tall" data-file="06-config-general.png">
+<div class="shot-img">
 
-`Configuration settings`: sección de opciones de judging (límites por defecto, timelimit overshoot, output limit).
+![Configuration, pestaña Scoring](../assets/img/06-config-general.png)
+
+</div>
+
+<div class="note">
+
+`Penalty time` y `Verification required` son las dos que más cambian el
+comportamiento del contest.
+
+</div>
+
+---
+
+<!-- _class: shot -->
+
+## Configuración — qué ven los equipos
+
+<div class="shot-img">
+
+![Opción Allow team submission download en la pestaña Display](../assets/img/06b-config-display.png)
+
+</div>
+
+<div class="note">
+
+Pestaña **Display**. Con esto en `No`, los equipos no pueden descargar su propio
+código: útil si el mismo enunciado se reutiliza entre semestres.
 
 </div>
 
@@ -593,11 +607,30 @@ en vivo todo el tiempo.
 
 <!-- _class: shot -->
 
+## La lista de contests
+
+<div class="shot-img">
+
+![Lista de contests con el Demo contest](../assets/img/07-contests-list.png)
+
+</div>
+
+<div class="note">
+
+`Add new contest` para crearlo a mano, o `Import contest` desde un YAML. La
+instalación viene con el **Demo contest** de ejemplo.
+
+</div>
+
+---
+
+<!-- _class: shot -->
+
 ## Formulario del contest — datos generales
 
-<div class="slot tall" data-file="07-contest-general.png">
+<div class="shot-img">
 
-`Contests → Add new contest`: campos **shortname**, **name**, y el check *enabled*.
+![Formulario Add contest](../assets/img/07b-contest-general.png)
 
 </div>
 
@@ -607,9 +640,54 @@ en vivo todo el tiempo.
 
 ## Formulario del contest — tiempos
 
-<div class="slot tall" data-file="08-contest-times.png">
+<div class="shot-img">
 
-Misma pantalla, sección de tiempos: activate / start / freeze / end / unfreeze, con el formato de fecha aceptado y los tiempos relativos.
+![Tiempos del contest en el formulario](../assets/img/08-contest-times.png)
+
+</div>
+
+<div class="note">
+
+`End time` acepta tiempo relativo: `+04:00:00` son cuatro horas después del
+start. Los tiempos vacíos (freeze, unfreeze) simplemente no se aplican.
+
+</div>
+
+---
+
+<!-- _class: shot -->
+
+## Formulario del contest — visibilidad
+
+<div class="shot-img">
+
+![Opción Enable public scoreboard en el formulario del contest](../assets/img/07c-contest-public.png)
+
+</div>
+
+<div class="note">
+
+Con `Enable public scoreboard` en `Yes`, cualquiera ve el scoreboard sin
+loguearse. `Open contest to all teams` evita tener que listar equipo por equipo.
+
+</div>
+
+---
+
+<!-- _class: shot -->
+
+## El contest creado
+
+<div class="shot-img">
+
+![Detalle del contest TESTING, activo](../assets/img/08b-contest-detail.png)
+
+</div>
+
+<div class="note">
+
+`This contest is currently active`. Desde acá se puede **`start now`** o
+**`delay start`** sin editar el formulario de nuevo.
 
 </div>
 
@@ -622,6 +700,117 @@ Misma pantalla, sección de tiempos: activate / start / freeze / end / unfreeze,
 # Problemas y testcases
 
 *El corazón del asunto*
+
+---
+
+## Testcases: sample vs secret
+
+<div class="cols">
+<div>
+
+### sample
+
+- **Visibles** para el equipo
+- Salen en el enunciado
+- Sirven para verificar formato de I/O
+- Van en `data/sample/`
+
+</div>
+<div>
+
+### secret
+
+- **Ocultos**
+- Son los que realmente evalúan
+- Deben cubrir bordes: mínimos, máximos, degenerados
+- Van en `data/secret/`
+
+</div>
+</div>
+
+<div class="warn">
+
+El orden de ejecución importa: DOMjudge corre los testcases en orden y se
+detiene en el primer fallo. Poner casos rápidos y discriminantes primero.
+
+</div>
+
+---
+
+<!-- _class: shot -->
+
+## Crear el problema desde la UI
+
+<div class="slot tall" data-file="09-problem-new.png">
+
+`Problems → Add new problem`: nombre, timelimit, memoria, tipo de validación y
+el contest al que se asocia. Sin archivos todavía.
+
+</div>
+
+<div class="note">
+
+Es el camino recomendado para el primer problema: se ve qué campos existen y qué
+significa cada uno antes de esconderlos en un archivo de metadata.
+
+</div>
+
+---
+
+<!-- _class: shot -->
+
+## Cargar o editar testcases desde la UI
+
+<div class="slot tall" data-file="11-testcases.png">
+
+Pantalla de testcases del problema: subida de `.in` y `.ans`, marca de sample/secret, descripción y botón para reordenar.
+
+</div>
+
+---
+
+<!-- _class: shot -->
+
+## El problema ya cargado
+
+<div class="slot tall" data-file="10-problem-detail.png">
+
+Detalle del problema: timelimit, memoria, tipo de validación, color, y la tabla de testcases importados.
+
+</div>
+
+---
+
+## Cuando son muchos problemas
+
+Hacerlo por la UI es claro pero **no escala**: cada testcase es una subida
+manual, y no queda nada versionable.
+
+<div class="cols">
+<div>
+
+### Exportar
+
+Un problema ya armado se **exporta a zip** desde `Problems`. Ese zip es el
+problem package completo.
+
+</div>
+<div>
+
+### Importar
+
+Ese mismo zip se importa en otro contest, en otro semestre o en **otra de las
+tres VMs**, en un paso.
+
+</div>
+</div>
+
+<div class="ok">
+
+Flujo práctico: armar el primero por la UI, exportarlo, y de ahí en adelante
+trabajar sobre el zip — que además se puede tener en un repositorio git.
+
+</div>
 
 ---
 
@@ -701,64 +890,6 @@ testcases están bien.
 
 ---
 
-<!-- _class: shot -->
-
-## El problema ya cargado
-
-<div class="slot tall" data-file="10-problem-detail.png">
-
-Detalle del problema: timelimit, memoria, tipo de validación, color, y la tabla de testcases importados.
-
-</div>
-
----
-
-## Testcases: sample vs secret
-
-<div class="cols">
-<div>
-
-### sample
-
-- **Visibles** para el equipo
-- Salen en el enunciado
-- Sirven para verificar formato de I/O
-- Van en `data/sample/`
-
-</div>
-<div>
-
-### secret
-
-- **Ocultos**
-- Son los que realmente evalúan
-- Deben cubrir bordes: mínimos, máximos, degenerados
-- Van en `data/secret/`
-
-</div>
-</div>
-
-<div class="warn">
-
-El orden de ejecución importa: DOMjudge corre los testcases en orden y se
-detiene en el primer fallo. Poner casos rápidos y discriminantes primero.
-
-</div>
-
----
-
-<!-- _class: shot -->
-
-## Cargar o editar testcases desde la UI
-
-<div class="slot tall" data-file="11-testcases.png">
-
-Pantalla de testcases del problema: subida de `.in` y `.ans`, marca de sample/secret, descripción y botón para reordenar.
-
-</div>
-
----
-
 ## Validación: ¿cómo se compara la salida?
 
 | Tipo | Cuándo usarlo |
@@ -784,18 +915,6 @@ pero cuando se necesita no hay alternativa.
 # Usuarios y contraseñas
 
 *Team ≠ user*
-
----
-
-<!-- _class: full -->
-
-## Modelo de datos
-
-<div class="diagram">
-
-![Modelo de usuarios, teams y roles](../assets/diagrams/modelo-usuarios.svg)
-
-</div>
 
 ---
 
@@ -949,9 +1068,9 @@ Detalle de una submission: resultado por testcase, tiempo de ejecución, output 
 
 ## Scoreboard
 
-<div class="slot tall" data-file="19-scoreboard.png">
+<div class="shot-img">
 
-Scoreboard público: ranking, celdas verdes/rojas por problema, tiempo de resolución y penalización.
+![Scoreboard público del Demo contest](../assets/img/19-scoreboard.png)
 
 </div>
 
