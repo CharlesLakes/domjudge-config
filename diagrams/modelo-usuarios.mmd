@@ -1,0 +1,26 @@
+erDiagram
+    AFFILIATION  ||--o{ TEAM : "agrupa por institucion"
+    CATEGORY     ||--o{ TEAM : "clasifica"
+    TEAM         ||--o{ USER : "tiene 1 o mas"
+    USER         }o--o{ ROLE : "recibe"
+
+    AFFILIATION {
+        string nombre
+        string pais
+    }
+    CATEGORY {
+        string nombre
+        bool   visible_en_scoreboard
+    }
+    TEAM {
+        string nombre
+        string display_name
+    }
+    USER {
+        string username
+        string password
+        string email
+    }
+    ROLE {
+        string nombre "admin, jury, team, balloon"
+    }

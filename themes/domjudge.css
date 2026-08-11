@@ -1,0 +1,547 @@
+/* @theme domjudge */
+
+/*
+ * Tema externo para la presentacion de DOMjudge.
+ * Se carga por linea de comandos, NO desde el .md:
+ *   marp --theme-set themes/ --theme domjudge slides/domjudge.md
+ */
+
+@import 'default';
+
+:root {
+  --dj-ink: #10233b;
+  --dj-ink-soft: #40536e;
+  --dj-accent: #e8590c;
+  --dj-accent-soft: #fdf0e6;
+  --dj-blue: #1b6ec2;
+  --dj-blue-soft: #eaf2fb;
+  --dj-bg: #ffffff;
+  --dj-surface: #f5f7fa;
+  --dj-border: #d4dbe4;
+  --dj-ok: #2f9e44;
+  --dj-warn: #f08c00;
+  --dj-bad: #d63939;
+  --dj-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+}
+
+/*
+ * El tema base de Marp usa `display: block` + `align-content`. Acá lo pasamos a
+ * flex column explicito para que `justify-content` y `flex: 1` (que usan .diagram
+ * y .shot .slot para ocupar el alto restante) funcionen de forma predecible.
+ */
+section {
+  background: var(--dj-bg);
+  color: var(--dj-ink);
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 26px;
+  line-height: 1.5;
+  padding: 60px 70px 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+/* ---------- Titulos ---------- */
+
+section h1 {
+  font-size: 1.55em;
+  font-weight: 700;
+  color: var(--dj-ink);
+  margin: 0 0 0.55em;
+  letter-spacing: -0.015em;
+}
+
+section h2 {
+  font-size: 1.18em;
+  font-weight: 700;
+  color: var(--dj-ink);
+  margin: 0 0 0.7em;
+  padding-bottom: 0.3em;
+  border-bottom: 3px solid var(--dj-accent);
+  display: inline-block;
+  letter-spacing: -0.01em;
+}
+
+section h3 {
+  font-size: 0.92em;
+  font-weight: 600;
+  color: var(--dj-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0.9em 0 0.35em;
+}
+
+section h4 {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--dj-ink-soft);
+  margin: 0.6em 0 0.3em;
+}
+
+/* ---------- Texto ---------- */
+
+section p,
+section li {
+  color: var(--dj-ink);
+}
+
+section ul,
+section ol {
+  margin: 0.2em 0 0.6em;
+  padding-left: 1.15em;
+}
+
+section li {
+  margin-bottom: 0.34em;
+}
+
+section li::marker {
+  color: var(--dj-accent);
+}
+
+section strong {
+  color: var(--dj-ink);
+  font-weight: 700;
+}
+
+section em {
+  color: var(--dj-ink-soft);
+  font-style: normal;
+  font-size: 0.92em;
+}
+
+section a {
+  color: var(--dj-blue);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(27, 110, 194, 0.35);
+}
+
+section blockquote {
+  margin: 0.5em 0;
+  padding: 0.6em 1em;
+  background: var(--dj-blue-soft);
+  border-left: 5px solid var(--dj-blue);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.92em;
+  color: var(--dj-ink);
+}
+
+section blockquote > *:first-child { margin-top: 0; }
+section blockquote > *:last-child { margin-bottom: 0; }
+
+/* ---------- Codigo ---------- */
+
+section code {
+  font-family: var(--dj-mono);
+  font-size: 0.86em;
+  background: var(--dj-surface);
+  color: #0b2b4a;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+  border: 1px solid var(--dj-border);
+}
+
+section pre {
+  background: #0e1b2b;
+  border: none;
+  border-radius: 8px;
+  padding: 0;
+  margin: 0.45em 0 0.7em;
+  box-shadow: 0 3px 14px rgba(16, 35, 59, 0.18);
+  overflow: hidden;
+}
+
+section pre > code {
+  display: block;
+  background: transparent;
+  border: none;
+  color: #e6edf5;
+  font-size: 0.62em;
+  line-height: 1.55;
+  padding: 0.95em 1.15em;
+  overflow-x: auto;
+}
+
+/*
+ * Paleta de highlight.js para fondo oscuro. El tema base de Marp trae colores
+ * pensados para fondo claro y quedan ilegibles sobre el <pre> oscuro.
+ */
+section pre > code .hljs-attr,
+section pre > code .hljs-attribute,
+section pre > code .hljs-meta,
+section pre > code .hljs-selector-tag { color: #7fc7ff; }
+
+section pre > code .hljs-string,
+section pre > code .hljs-quote { color: #9fe3a0; }
+
+section pre > code .hljs-keyword,
+section pre > code .hljs-symbol,
+section pre > code .hljs-bullet,
+section pre > code .hljs-selector-pseudo { color: #ff9d5c; }
+
+section pre > code .hljs-number,
+section pre > code .hljs-literal,
+section pre > code .hljs-title,
+section pre > code .hljs-section { color: #ffd479; }
+
+section pre > code .hljs-built_in,
+section pre > code .hljs-type,
+section pre > code .hljs-variable,
+section pre > code .hljs-template-variable { color: #c8b0ff; }
+
+section pre > code .hljs-comment { color: #7d90a8; font-style: italic; }
+
+section pre > code .hljs-emphasis { font-style: italic; }
+section pre > code .hljs-strong { font-weight: 700; }
+
+/* ---------- Tablas ---------- */
+
+/* El tema base pone las tablas en display:block, lo que hace que el layout
+ * interno se encoja al contenido. Volvemos a display:table para que el 100% valga. */
+section table {
+  display: table;
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.76em;
+  margin: 0.3em 0 0.6em;
+}
+
+section table th {
+  background: var(--dj-ink);
+  color: #fff;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.5em 0.7em;
+}
+
+section table td {
+  padding: 0.44em 0.7em;
+  border-bottom: 1px solid var(--dj-border);
+  vertical-align: top;
+}
+
+section table tr:nth-child(even) td {
+  background: var(--dj-surface);
+}
+
+/* ---------- Paginacion y footer ---------- */
+
+section::after {
+  color: var(--dj-ink-soft);
+  font-size: 0.5em;
+  font-weight: 600;
+  right: 40px;
+  bottom: 26px;
+}
+
+section footer {
+  color: var(--dj-ink-soft);
+  font-size: 0.5em;
+  left: 70px;
+  bottom: 26px;
+}
+
+section header {
+  color: var(--dj-ink-soft);
+  font-size: 0.5em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  top: 26px;
+  left: 70px;
+}
+
+/* ================================================================
+   Clase: lead — portada / cierre
+   ================================================================ */
+
+section.lead {
+  background: linear-gradient(135deg, #10233b 0%, #1b3a5c 55%, #24506f 100%);
+  color: #fff;
+  justify-content: center;
+  text-align: left;
+  padding-left: 90px;
+}
+
+section.lead h1 {
+  color: #fff;
+  font-size: 2.05em;
+  margin-bottom: 0.15em;
+}
+
+section.lead h2 {
+  color: #ffb37a;
+  border: none;
+  font-size: 1em;
+  font-weight: 500;
+  margin: 0 0 1.1em;
+  padding: 0;
+  display: block;
+}
+
+section.lead p,
+section.lead li {
+  color: #c6d5e6;
+}
+
+section.lead strong { color: #fff; }
+
+section.lead code {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffd5b5;
+}
+
+section.lead::after { color: rgba(255, 255, 255, 0.55); }
+section.lead footer { color: rgba(255, 255, 255, 0.55); }
+
+/* ================================================================
+   Clase: section — divisor de capitulo
+   ================================================================ */
+
+section.section {
+  background: var(--dj-ink);
+  color: #fff;
+  justify-content: center;
+}
+
+section.section h1 {
+  color: #fff;
+  font-size: 1.85em;
+  margin: 0;
+}
+
+section.section h2 {
+  color: var(--dj-accent);
+  border: none;
+  padding: 0;
+  display: block;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin: 0 0 0.4em;
+}
+
+section.section p { color: #9fb3c8; }
+section.section::after { color: rgba(255, 255, 255, 0.45); }
+
+/* ================================================================
+   Clase: shot — slide dominada por un screenshot
+   ================================================================ */
+
+section.shot {
+  padding: 44px 56px 62px;
+}
+
+section.shot h2 {
+  font-size: 1em;
+  margin-bottom: 0.5em;
+}
+
+section.shot .slot {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ================================================================
+   Clase: full — slides donde el contenido (diagrama) manda
+   ================================================================ */
+
+section.full {
+  padding: 40px 50px 58px;
+}
+
+section.full h2 {
+  font-size: 1em;
+  margin-bottom: 0.35em;
+}
+
+/* ================================================================
+   Clase: compact — slides con mucho contenido
+   ================================================================ */
+
+section.compact { font-size: 22px; }
+section.compact pre > code { font-size: 0.6em; }
+
+/* ================================================================
+   Layout de dos columnas
+   ================================================================ */
+
+section .cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+  align-items: start;
+  width: 100%;
+}
+
+section .cols-40-60 { grid-template-columns: 4fr 6fr; }
+section .cols-60-40 { grid-template-columns: 6fr 4fr; }
+
+section .cols > div > *:first-child { margin-top: 0; }
+
+/* ================================================================
+   .slot — hueco reservado para screenshot
+   El texto del data-file indica el archivo esperado en assets/img/.
+   ================================================================ */
+
+section .slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  width: 100%;
+  min-height: 250px;
+  padding: 22px;
+  background: repeating-linear-gradient(
+    45deg,
+    #f7f9fb,
+    #f7f9fb 12px,
+    #eef2f7 12px,
+    #eef2f7 24px
+  );
+  border: 3px dashed var(--dj-border);
+  border-radius: 10px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+section .slot::before {
+  /* Sin emoji: Chrome headless no siempre tiene fuente de emoji y sale tofu. */
+  content: 'IMAGEN → ' attr(data-file);
+  font-family: var(--dj-mono);
+  font-size: 0.62em;
+  font-weight: 700;
+  color: var(--dj-accent);
+  background: var(--dj-accent-soft);
+  border: 1px solid #f5c9a8;
+  border-radius: 999px;
+  padding: 0.3em 0.9em;
+}
+
+section .slot > * {
+  margin: 0;
+  font-size: 0.68em;
+  color: var(--dj-ink-soft);
+  max-width: 46ch;
+  line-height: 1.45;
+}
+
+section .slot.tall { min-height: 400px; }
+section .slot.wide { min-height: 330px; }
+
+/* ================================================================
+   Diagramas mermaid pre-renderizados a SVG
+   ================================================================ */
+
+section .diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  margin-top: 0.2em;
+}
+
+section .diagram p {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * Los SVG de mermaid traen viewBox pero no alto intrinseco, asi que hay que
+ * darles ancho y alto explicitos; object-fit mantiene la proporcion.
+ */
+section .diagram img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ================================================================
+   Utilidades
+   ================================================================ */
+
+section .note {
+  font-size: 0.72em;
+  color: var(--dj-ink-soft);
+  margin-top: 0.5em;
+}
+
+section .warn {
+  background: #fff8e6;
+  border-left: 5px solid var(--dj-warn);
+  border-radius: 0 6px 6px 0;
+  padding: 0.55em 0.9em;
+  font-size: 0.74em;
+  margin: 0.4em 0;
+}
+
+section .danger {
+  background: #fff0f0;
+  border-left: 5px solid var(--dj-bad);
+  border-radius: 0 6px 6px 0;
+  padding: 0.55em 0.9em;
+  font-size: 0.74em;
+  margin: 0.4em 0;
+}
+
+section .ok {
+  background: #eefbf1;
+  border-left: 5px solid var(--dj-ok);
+  border-radius: 0 6px 6px 0;
+  padding: 0.55em 0.9em;
+  font-size: 0.74em;
+  margin: 0.4em 0;
+}
+
+section .steps {
+  counter-reset: step;
+  list-style: none;
+  padding-left: 0;
+}
+
+section .steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 2.1em;
+  margin-bottom: 0.5em;
+}
+
+section .steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.08em;
+  width: 1.5em;
+  height: 1.5em;
+  background: var(--dj-accent);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 0.7em;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+section .badge {
+  display: inline-block;
+  font-family: var(--dj-mono);
+  font-size: 0.62em;
+  font-weight: 700;
+  padding: 0.18em 0.6em;
+  border-radius: 4px;
+  background: var(--dj-ink);
+  color: #fff;
+}
+
+section .badge.ac { background: var(--dj-ok); }
+section .badge.wa { background: var(--dj-bad); }
+section .badge.tle { background: var(--dj-warn); }
+section .badge.ce { background: var(--dj-ink-soft); }

@@ -1,0 +1,24 @@
+{
+  "name": "presentacion-domjudge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tutorial de DOMjudge en formato Marp: instalacion con Docker, contests, problemas, testcases y usuarios",
+  "scripts": {
+    "diagrams": "mkdir -p assets/diagrams && for f in diagrams/*.mmd; do mmdc -i \"$f\" -o \"assets/diagrams/$(basename \"$f\" .mmd).svg\" -b transparent -p mermaid/puppeteer.json -c mermaid/config.json; done && sed -i 's/max-width: *[0-9.]*px/max-width: 100%/' assets/diagrams/*.svg",
+    "dev": "marp --theme-set themes/ --theme domjudge --html --watch --server .",
+    "build": "npm run build:html && npm run build:pdf",
+    "build:html": "marp --theme-set themes/ --theme domjudge --html slides/domjudge.md -o dist/domjudge.html",
+    "build:pdf": "CHROME_PATH=\"$(npm run -s chrome-path)\" marp --theme-set themes/ --theme domjudge --html --allow-local-files slides/domjudge.md --pdf -o dist/domjudge.pdf",
+    "build:pptx": "CHROME_PATH=\"$(npm run -s chrome-path)\" marp --theme-set themes/ --theme domjudge --html --allow-local-files slides/domjudge.md --pptx -o dist/domjudge.pptx",
+    "chrome-path": "node --input-type=module -e \"console.log(await (await import('puppeteer')).default.executablePath())\"",
+    "clean": "rm -rf dist assets/diagrams"
+  },
+  "devDependencies": {
+    "@marp-team/marp-cli": "^4.5.0",
+    "@mermaid-js/mermaid-cli": "^11.16.0",
+    "puppeteer": "^25.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

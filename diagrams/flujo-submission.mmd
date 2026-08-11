@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor T as Equipo
+    participant D as domserver
+    participant B as Base de datos
+    participant J as judgehost
+
+    T->>D: Envia codigo fuente
+    D->>B: Guarda submission (queued)
+    J->>D: Pide trabajo (API)
+    D-->>J: Entrega submission + testcases
+    J->>J: Compila
+    loop Por cada testcase
+        J->>J: Ejecuta con limites y compara con .ans
+    end
+    J-->>D: Veredicto AC / WA / TLE / RTE / CE
+    D->>B: Guarda judging y actualiza scoreboard
+    D-->>T: Muestra resultado

@@ -1,0 +1,21 @@
+flowchart TD
+    A["1. Levantar stack<br/>docker compose up -d"] --> B["2. Login admin<br/>leer password inicial"]
+    B --> C["3. Verificar judgehost<br/>debe aparecer activo"]
+    C --> D["4. Revisar lenguajes<br/>habilitar los que se usaran"]
+    D --> E["5. Crear contest<br/>nombre y tiempos"]
+    E --> F["6. Crear problema<br/>zip o formulario"]
+    F --> G["7. Cargar testcases<br/>sample + secret"]
+    G --> H["8. Asociar problema<br/>al contest"]
+    H --> I["9. Crear teams"]
+    I --> J["10. Crear usuarios<br/>y asignar password"]
+    J --> K["11. Submission de prueba<br/>validar veredicto"]
+    K --> L["12. Abrir el contest"]
+
+    classDef infra fill:#eaf2fb,stroke:#1b6ec2,stroke-width:2px
+    classDef contenido fill:#fdf0e6,stroke:#e8590c,stroke-width:2px
+    classDef gente fill:#eefbf1,stroke:#2f9e44,stroke-width:2px
+    classDef final fill:#f5f7fa,stroke:#40536e,stroke-width:2px
+    class A,B,C,D infra
+    class E,F,G,H contenido
+    class I,J gente
+    class K,L final

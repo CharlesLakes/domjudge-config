@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph clientes["Navegador"]
+        team["Equipo<br/>(rol team)"]
+        jury["Jurado<br/>(rol jury)"]
+        admin["Admin<br/>(rol admin)"]
+    end
+
+    subgraph server["Servidor"]
+        ds["domserver<br/>web + API REST"]
+        db[("MariaDB<br/>domjudge")]
+        ds <--> db
+    end
+
+    subgraph judges["Judgehosts"]
+        j0["judgedaemon-0<br/>compila y ejecuta"]
+        j1["judgedaemon-1<br/>compila y ejecuta"]
+    end
+
+    team --> ds
+    jury --> ds
+    admin --> ds
+
+    j0 -->|"poll API"| ds
+    j1 -->|"poll API"| ds
+
+    classDef srv fill:#eaf2fb,stroke:#1b6ec2,stroke-width:2px
+    classDef jdg fill:#fdf0e6,stroke:#e8590c,stroke-width:2px
+    classDef usr fill:#f5f7fa,stroke:#d4dbe4,stroke-width:1.5px
+    class ds,db srv
+    class j0,j1 jdg
+    class team,jury,admin usr

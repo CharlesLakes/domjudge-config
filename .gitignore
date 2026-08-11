@@ -1,0 +1,9 @@
+node_modules/
+
+# Salida de `npm run build` y `npm run diagrams`
+dist/
+assets/diagrams/
+
+# Contraseña del judgehost, propia de cada instalación
+.env
+demo/.env

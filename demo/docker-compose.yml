@@ -1,0 +1,113 @@
+# DOMjudge: MariaDB + domserver + 2 judgehosts. Equivalente a los `docker run`
+# de https://hub.docker.com/r/domjudge/domserver
+#
+# El mismo archivo va en las tres VMs (pa-vm, ed-vm, algoco-vm): instancias
+# independientes, no comparten DB ni contests.
+#
+# Orden — la credencial del judgehost no existe hasta que corre el domserver:
+#   1) docker compose up -d mariadb domserver
+#   2) docker compose exec domserver cat /opt/domjudge/domserver/etc/restapi.secret
+#   3) ese valor va a .env como JUDGEDAEMON_PASSWORD
+#   4) docker compose up -d judgehost-0 judgehost-1
+
+x-judgehost: &judgehost
+  # La versión DEBE coincidir con la del domserver.
+  image: domjudge/judgehost:latest
+  restart: unless-stopped
+
+  # Sin esto el judgehost arranca, aparece conectado y nunca juzga.
+  privileged: true
+  volumes:
+    - /sys/fs/cgroup:/sys/fs/cgroup
+
+  # No publica puertos: sólo abre conexiones de salida hacia la API.
+  networks:
+    - frontend
+
+  environment: &judgehost-env
+    CONTAINER_TIMEZONE: America/Santiago
+
+    # Judgehost en otra máquina: apuntar a la URL alcanzable del domserver
+    # (http://pa-vm.inf.utfsm.cl:12345/), sacar depends_on, usar el
+    # restapi.secret de ESA instancia y un hostname que no choque con los de allá.
+    DOMSERVER_BASEURL: http://domserver/
+
+    JUDGEDAEMON_USERNAME: judgehost
+    # Sale del restapi.secret (paso 2). Si no coincide, los envíos quedan en
+    # `queued` para siempre y sólo se ve en los logs del judgehost.
+    # Con `:-` y no `:?` a propósito: Compose interpola todo el archivo, así que
+    # una variable obligatoria acá rompería también el paso 1.
+    JUDGEDAEMON_PASSWORD: ${JUDGEDAEMON_PASSWORD:-}
+
+  depends_on:
+    - domserver
+
+services:
+  mariadb:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpw
+      MYSQL_USER: domjudge
+      MYSQL_PASSWORD: djpw
+      MYSQL_DATABASE: domjudge
+    command: --max-connections=1000   # el default (151) no alcanza
+    volumes:
+      - dj-db:/var/lib/mysql          # sin esto, borrar el contenedor borra el contest
+    # Sin `ports:`: la DB no es alcanzable desde fuera de la VM. Para un cliente
+    # externo, "127.0.0.1:13306:3306" + túnel SSH. Nunca "13306:3306" a secas,
+    # que publica en 0.0.0.0 y UFW no lo bloquea.
+    networks:
+      - backend
+    healthcheck:
+      # Evita el error 500 del primer arranque.
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  domserver:
+    image: domjudge/domserver:latest
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - backend      # la DB
+      - frontend     # visitas y judgehosts
+    ports:
+      - "12345:80"   # único puerto publicado del stack
+    environment:
+      CONTAINER_TIMEZONE: America/Santiago   # o el contest corre en Amsterdam
+      MYSQL_HOST: mariadb
+      MYSQL_USER: domjudge
+      MYSQL_PASSWORD: djpw
+      MYSQL_DATABASE: domjudge
+      MYSQL_ROOT_PASSWORD: rootpw            # crea el esquema en el primer arranque
+      # Detrás de un reverse proxy hay que declararlo o los links salen mal:
+      #   WEBAPP_BASEURL: https://pa-vm.inf.utfsm.cl/
+      #   TRUSTED_PROXIES: 127.0.0.1
+
+  # Uno por core, dejando 1 para el domserver y la DB. Lo único distinto entre
+  # ellos: DAEMON_ID (workdir y cgroups) y hostname (identidad en el domserver).
+  judgehost-0:
+    <<: *judgehost
+    hostname: judgedaemon-0
+    environment:
+      <<: *judgehost-env
+      DAEMON_ID: 0
+
+  judgehost-1:
+    <<: *judgehost
+    hostname: judgedaemon-1
+    environment:
+      <<: *judgehost-env
+      DAEMON_ID: 1
+
+networks:
+  backend:
+    internal: true   # sin gateway: la DB no entra ni sale de la VM
+  frontend:
+
+volumes:
+  dj-db:

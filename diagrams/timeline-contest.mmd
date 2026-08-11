@@ -1,0 +1,15 @@
+flowchart LR
+    A["<b>activate</b><br/>el contest se vuelve visible<br/><i>aun no se puede enviar</i>"]
+    B["<b>start</b><br/>se abren los envios<br/><i>arranca el reloj</i>"]
+    C["<b>freeze</b><br/>se congela el scoreboard<br/><i>opcional</i>"]
+    D["<b>end</b><br/>se cierran los envios"]
+    E["<b>unfreeze</b><br/>se revelan los resultados<br/><i>opcional</i>"]
+
+    A --> B --> C --> D --> E
+
+    classDef pre fill:#f5f7fa,stroke:#40536e,stroke-width:2px
+    classDef vivo fill:#eefbf1,stroke:#2f9e44,stroke-width:2px
+    classDef congelado fill:#fdf0e6,stroke:#e8590c,stroke-width:2px,stroke-dasharray:5 4
+    class A pre
+    class B,D vivo
+    class C,E congelado
