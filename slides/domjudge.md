@@ -1076,18 +1076,6 @@ Detalle de una submission: resultado por testcase, tiempo de ejecución, output 
 
 ---
 
-<!-- _class: shot -->
-
-## Scoreboard congelado
-
-<div class="slot tall" data-file="20-scoreboard-frozen.png">
-
-El mismo scoreboard después del freeze: los envíos posteriores aparecen como pendientes, sin revelar si son correctos.
-
-</div>
-
----
-
 ## Checklist antes de abrir un contest real
 
 <ul class="steps">

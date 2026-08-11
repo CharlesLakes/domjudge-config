@@ -150,6 +150,9 @@ section pre {
   margin: 0.45em 0 0.7em;
   box-shadow: 0 3px 14px rgba(16, 35, 59, 0.18);
   overflow: hidden;
+  /* Sin esto el flex del section lo aplasta cuando abajo hay una imagen alta,
+     y el bloque de código pierde líneas. */
+  flex-shrink: 0;
 }
 
 section pre > code {
@@ -499,7 +502,7 @@ section .shot-img img {
 /* Dentro de dos columnas no hay alto que repartir: manda el ancho. */
 section .cols .shot-img,
 section .cols .shot-img p { height: auto; }
-section .cols .shot-img img { height: auto; max-height: 420px; }
+section .cols .shot-img img { height: auto; max-height: 340px; }
 
 /* ================================================================
    Utilidades
