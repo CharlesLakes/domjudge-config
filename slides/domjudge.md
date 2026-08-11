@@ -138,25 +138,10 @@ más común al configurar por primera vez.
 
 ## Requisitos previos
 
-<div class="cols cols-60-40">
-<div>
-
 - **Docker** + **Docker Compose v2**
 - ~4 GB de RAM y 10 GB de disco libres
 - Puerto libre para el domserver (usaremos `12345`)
 - Kernel con **cgroups** y contabilidad de memoria/swap
-
-</div>
-<div>
-
-<div class="slot" data-file="00-docker-version.png">
-
-Salida de `docker --version` y `docker compose version` en la terminal.
-
-</div>
-
-</div>
-</div>
 
 <div class="danger">
 
@@ -379,22 +364,7 @@ docker compose up -d mariadb domserver
 docker compose logs -f domserver     # esperar a que termine de migrar
 ```
 
-<div class="cols cols-60-40">
-<div>
-
 Después de eso ya responde en `http://pa-vm.inf.utfsm.cl:12345/`
-
-</div>
-<div>
-
-<div class="slot" data-file="01-compose-up.png">
-
-`docker compose ps` con `mariadb` y `domserver` en `running` / `healthy`.
-
-</div>
-
-</div>
-</div>
 
 ---
 
@@ -1057,27 +1027,10 @@ el formulario no guarda.
 
 ---
 
-<!-- _class: shot -->
-
-## Asignar contraseña a un usuario
-
-<div class="slot tall" data-file="14-user-password.png">
-
-Edición del usuario con el campo de contraseña visible (se escribe en claro y DOMjudge la guarda hasheada).
-
-</div>
-
----
-
-<!-- _class: shot -->
-
 ## Generar contraseñas en masa
 
-<div class="slot tall" data-file="15-generate-passwords.png">
-
-Listado de usuarios con la acción de generar contraseñas para varios usuarios a la vez, y el resultado descargable para repartir.
-
-</div>
+`Manage team passwords` en el menú de administrador: genera contraseñas para
+varios usuarios de una vez y deja un archivo para repartir.
 
 <div class="danger">
 
@@ -1090,22 +1043,100 @@ archivo antes de cerrar la pantalla.
 
 ## Cargar muchos equipos de una vez
 
-Para un contest real, crear a mano no escala. DOMjudge importa usuarios y teams
-desde archivo.
+Para un curso entero, crear a mano no escala. `Import / export` acepta **JSON**
+con los teams y las cuentas.
 
-<div class="slot wide" data-file="16-import-users.png">
+| Archivo | Qué crea | Campo clave |
+|---|---|---|
+| `teams.json` | Los teams del scoreboard | `group_ids` → la categoría |
+| `accounts.json` | Las cuentas de login | `team_id` → a qué team entra |
 
-Pantalla de import de usuarios/teams con el selector de formato de archivo.
+<div class="warn">
+
+**Orden:** primero `teams.json`, después `accounts.json`. Las cuentas apuntan a
+los teams, así que si van al revés el import falla.
 
 </div>
 
-<div class="note">
+---
 
-Verificar el formato exacto que acepta la versión instalada antes de preparar el
-archivo: cambia entre versiones mayores.
+<!-- _class: compact -->
+
+## El formato de los dos archivos
+
+<div class="cols">
+<div>
+
+#### `teams.json`
+
+```json
+[
+  {
+    "id": "202373026",
+    "icpc_id": "",
+    "group_ids": ["INF221"],
+    "name": "[CC] JUAN PEREZ SOTO",
+    "members": "202373026",
+    "organization_id": "UTFSM"
+  }
+]
+```
 
 </div>
+<div>
 
+#### `accounts.json`
+
+```json
+[
+  {
+    "id": "202373026",
+    "username": "202373026",
+    "type": "team",
+    "team_id": "202373026",
+    "name": "JUAN PEREZ SOTO"
+  }
+]
+```
+
+</div>
+</div>
+
+El **rol** hace de `id`, de `username` y de `team_id`: un alumno, un team.
+`group_ids` es la sigla del ramo y tiene que existir como categoría.
+
+---
+
+## La app para generarlos
+
+Pegar el listado del ramo y descargar los dos archivos, sin tocar la terminal.
+
+<div class="cols">
+<div>
+
+### Entra
+
+- Sigla del ramo y **sede** (`CC` / `SJ`)
+- El separador del listado
+- `NOMBRE COMPLETO` + separador + `ROL`
+
+</div>
+<div>
+
+### Sale
+
+- `teams.json` y `accounts.json`
+- Tabla editable antes de exportar: corregir, agregar o eliminar alumnos
+
+</div>
+</div>
+
+<div class="ok">
+
+Avisa de lo que rompe el import: **roles duplicados**, filas sin nombre o sin
+rol, y sigla faltante. Con eso pendiente, no deja descargar.
+
+</div>
 ---
 
 <!-- _class: section -->
@@ -1115,18 +1146,6 @@ archivo: cambia entre versiones mayores.
 # La prueba de fuego
 
 *Un envío real, de punta a punta*
-
----
-
-<!-- _class: shot -->
-
-## Vista del equipo
-
-<div class="slot tall" data-file="17-team-submit.png">
-
-Interfaz del equipo: selector de problema, lenguaje, archivo, y botón submit.
-
-</div>
 
 ---
 
@@ -1145,18 +1164,6 @@ Interfaz del equipo: selector de problema, lenguaje, archivo, y botón submit.
 
 DOMjudge se detiene en el primer testcase que falla: el veredicto refleja ese
 caso, no un puntaje parcial.
-
-</div>
-
----
-
-<!-- _class: shot -->
-
-## Detalle del judging
-
-<div class="slot tall" data-file="18-submission-detail.png">
-
-Detalle de una submission: resultado por testcase, tiempo de ejecución, output del programa y diff contra el esperado.
 
 </div>
 
