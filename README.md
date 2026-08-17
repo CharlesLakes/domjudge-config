@@ -73,7 +73,7 @@ inicial viene de acá:
 ├── assets/
 │   ├── img/                  # screenshots de la UI de DOMjudge
 │   └── diagrams/             # diagramas de arquitectura
-├── demo/
+├── stack/                    # el despliegue real, no un entorno de juguete
 │   ├── docker-compose.yml    # stack por VM: DB + domserver + 2 judgehosts
 │   ├── .env.example          # JUDGEDAEMON_PASSWORD (una por instalación)
 │   └── problems/
@@ -124,9 +124,9 @@ HTML (`<!-- nota -->`).
 - **Español** en todo el contenido; se mantienen en inglés los términos propios
   de DOMjudge (`contest`, `judgehost`, `testcase`, `submission`, veredictos).
 - Una idea por slide. Bloques de código de máximo ~12 líneas; si es más largo,
-  vive en `demo/` y la slide muestra solo lo esencial.
+  vive en `stack/` y la slide muestra solo lo esencial.
 - Todo comando que aparezca en una slide debe haber sido ejecutado y verificado
-  en el stack de `demo/` antes de quedar fijo.
+  contra el stack de `stack/` antes de quedar fijo.
 - Cada screenshot indica la versión de DOMjudge con que fue tomado.
 
 ## Despliegue real: tres VMs
@@ -140,13 +140,17 @@ máquina:
 | `ed-vm.inf.utfsm.cl` | Estructuras de Datos |
 | `algoco-vm.inf.utfsm.cl` | Algoritmos y Complejidad |
 
-`demo/docker-compose.yml` es el mismo archivo para las tres, sin cambios. Lo
-único propio de cada máquina es `JUDGEDAEMON_PASSWORD` en `demo/.env`, que se
+`stack/docker-compose.yml` es el mismo archivo para las tres, sin cambios. Lo
+único propio de cada máquina es `JUDGEDAEMON_PASSWORD` en `stack/.env`, que se
 genera por instalación. No comparten DB ni contests.
 
-## Entorno de demo
+Ese mismo archivo es el que se levanta en la demo en vivo de la charla: no hay
+una versión "de juguete" y otra "de verdad", es el despliegue real corriendo en
+otra máquina. Todo lo que se muestre en las slides es directamente aplicable.
 
-La demo se apoya en las imágenes oficiales de Docker Hub:
+## El stack
+
+El stack se apoya en las imágenes oficiales de Docker Hub:
 `domjudge/domserver` y `domjudge/judgehost`, más MariaDB.
 
 Puntos sensibles a documentar explícitamente en las slides, porque son la
@@ -165,7 +169,8 @@ causa habitual de que "no funcione":
 ## Pendientes de verificar antes de fijar contenido
 
 Estos detalles cambian entre versiones mayores de DOMjudge, así que se validan
-contra la versión que se use en la demo (fijar una versión y anotarla acá):
+contra la versión que fija `stack/docker-compose.yml` (fijar una versión y
+anotarla acá):
 
 - [ ] Versión exacta de DOMjudge a usar y tag de las imágenes Docker.
 - [ ] Nombres de variables de entorno del `docker-compose.yml`.

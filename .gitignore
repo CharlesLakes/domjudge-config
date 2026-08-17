@@ -6,4 +6,4 @@ assets/diagrams/
 
 # Contraseña del judgehost, propia de cada instalación
 .env
-demo/.env
+stack/.env
