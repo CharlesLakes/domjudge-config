@@ -138,16 +138,18 @@ más común al configurar por primera vez.
 
 ## Requisitos previos
 
-- **Docker** + **Docker Compose v2**
+- **Docker** + **Docker Compose ≥ 2.15** (por `cgroup: host`)
 - ~4 GB de RAM y 10 GB de disco libres
 - Puerto libre para el domserver (usaremos `12345`)
 - Kernel con **cgroups** y contabilidad de memoria/swap
 
 <div class="danger">
 
-**El punto que más falla:** el judgehost necesita cgroups con *memory
-accounting*. Sin eso el judgehost arranca pero **nunca juzga**. En WSL2 hay que
-pasar parámetros de kernel vía `.wslconfig`.
+**El punto que más falla.** El judgehost necesita cgroups, y con cgroup v2 —el
+default en Ubuntu 22.04+— además necesita `cgroup: host` en el compose: Docker
+lo mete en su propio cgroup namespace y el judgehost **no arranca**, queda en
+loop de reinicio quejándose de `/proc/self/cgroup`. En WSL2 hay que pasar
+parámetros de kernel vía `.wslconfig`.
 
 </div>
 
@@ -225,6 +227,7 @@ x-judgehost: &judgehost                 # lo que comparten, definido una vez
   privileged: true                      # necesario para el aislamiento
   volumes:
     - /sys/fs/cgroup:/sys/fs/cgroup     # sin esto arranca pero NUNCA juzga
+  cgroup: host                          # sin esto ni arranca (cgroup v2)
   environment: &judgehost-env
     DOMSERVER_BASEURL: http://domserver/
     JUDGEDAEMON_PASSWORD: ${JUDGEDAEMON_PASSWORD}   # desde .env
@@ -457,7 +460,7 @@ judgehost al levantarlo.
 |---|---|
 | Envíos quedan en `queued` | Judgehost no conectado o credencial mala |
 | Judgehost aparece rojo | Contenedor caído, o perdió la API |
-| Judgehost no juzga y logea cgroups | Falta *memory accounting* en el kernel |
+| Judgehost en loop y logea `/proc/self/cgroup` | Falta `cgroup: host` en el compose |
 | Horas del contest corridas | `CONTAINER_TIMEZONE` sin configurar |
 | Error 500 al primer arranque | La DB aún no terminaba de migrar |
 

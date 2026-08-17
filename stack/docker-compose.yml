@@ -1,5 +1,6 @@
 # DOMjudge: MariaDB + domserver + 2 judgehosts. Equivalente a los `docker run`
-# de https://hub.docker.com/r/domjudge/domserver
+# de https://github.com/DOMjudge/domjudge-packaging/tree/main/docker
+# (el README de Docker Hub está desactualizado: le falta --cgroupns=host)
 #
 # El mismo archivo va en las tres VMs (pa-vm, ed-vm, algoco-vm): instancias
 # independientes, no comparten DB ni contests.
@@ -19,6 +20,8 @@ x-judgehost: &judgehost
   privileged: true
   volumes:
     - /sys/fs/cgroup:/sys/fs/cgroup
+  # Sin esto: "missing cgroup hierarchy prefix under /proc/self/cgroup".
+  cgroup: host
 
   # No publica puertos: sólo abre conexiones de salida hacia la API.
   networks:
