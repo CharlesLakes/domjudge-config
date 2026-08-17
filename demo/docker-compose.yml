@@ -80,7 +80,7 @@ services:
       - backend      # la DB
       - frontend     # visitas y judgehosts
     ports:
-      - "12345:80"   # único puerto publicado del stack
+      - "80:80"   # único puerto publicado del stack
     environment:
       CONTAINER_TIMEZONE: America/Santiago   # o el contest corre en Amsterdam
       MYSQL_HOST: mariadb
